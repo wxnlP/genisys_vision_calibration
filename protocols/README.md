@@ -1,69 +1,43 @@
 # protocols
 
-消息定义按 **传输方式** 和 **来源** 组织：protobuf 在 `pb/`，ROS2 在 `ros2/`；每个来源（AimRT 上游、genisys）各自一个子目录。
+protobuf 源在 `pb/`，ROS2 IDL 在 `ros2/genisys_msgs/`；生成物分别落到 `pb/_gen/` 和 `ros2/rpc_stubs/`。
 
-```
-protocols/
-├── pb/
-│   ├── aimrt/          # AimRT 上游基础 pb
-│   ├── genisys/        # genisys 提供的 pb
-│   └── _gen/           # protoc 生成物
-├── ros2/
-│   ├── genisys_msgs/   # ROS2 msg/srv 源码
-│   ├── build/          # colcon 产物
-│   ├── install/        # colcon 产物，固定前缀
-│   ├── log/            # colcon 产物
-│   └── rpc_stubs/      # AimRT Python RPC 桩
-├── gen_python_proto.sh
-├── build_genisys_msgs.sh
-└── README.md
-```
-
-## 依赖
-
-- `protoc`（本环境 33.5）；生成的模块需要 protobuf 7.x 运行时。
-- ROS2 humble + colcon（构建 `genisys_msgs`）。
-
-## protobuf
-
-| 目录 | 内容 | 来源 |
-|:---|:---|:---|
-| `pb/aimrt/` | `Header` / `Quaternion` / `Vector3` / `JointState` | AimRT v1.7.1，vendor |
-| `pb/genisys/` | `Pose` / `PoseStamped` | genisys `src/protocols/pb/genisys/` |
-| `pb/_gen/` | `*_pb2.py` / `*_pb2.pyi` | `./gen_python_proto.sh` |
-
-首次 clone 或修改 `.proto` 后：
+## 生成
 
 ```bash
-./protocols/gen_python_proto.sh
+./protocols/gen_python_proto.sh   # *.proto -> pb/_gen（消息 + AimRT RPC 桩）
+./protocols/build_ros2_msgs.sh    # ROS2 msg/srv -> ros2/install，并为每个 srv 生成 rpc_stubs
 ```
 
-然后在代码里通过统一出口导入：
+## 导入
+
+### protobuf
 
 ```python
-from protocols.pb import PoseStamped
+from protocols.pb._gen.pose_pb2 import Pose, PoseStamped
+from protocols.pb._gen.graspnet_candidate_aimrt_rpc_pb2 import (
+    GraspCandidateService,        # 服务端基类
+    GraspCandidateServiceProxy,   # 客户端代理
+)
 ```
 
-`protocols/pb/__init__.py` 会 re-export `Header`、`Pose`、`PoseStamped`、`Quaternion`、`Vector3`、`JointState`、`JointStateArray`。
+### ROS2
 
-## ROS2
-
-`ros2/genisys_msgs/` 是完整的 genisys IDL（`msg/` + `srv/`），但只保留 ROS2 构建，不包含 genisys 原 CMakeLists 里的 AimRT C++ RPC gencode。
+先 source ROS2 和工作区：
 
 ```bash
-./protocols/build_genisys_msgs.sh
+source /opt/ros/$ROS_DISTRO/setup.bash
 source protocols/ros2/install/local_setup.bash
-
-python -c "from genisys_msgs.msg import TaskContext; from genisys_msgs.srv import MoveJPose"
 ```
 
-构建产物固定在 `protocols/ros2/install/`。
+msg：
 
-如果需要 AimRT Python RPC 桩，按需生成到 `ros2/rpc_stubs/`：
+```python
+from genisys_msgs.msg import TaskContext
+```
 
-```bash
-aimrt_py-gen-ros2-rpc \
-  --pkg_name=genisys_msgs \
-  --srv_file=protocols/ros2/genisys_msgs/srv/MoveJPose.srv \
-  --output_path=protocols/ros2/rpc_stubs
+RPC 桩（每个 srv 一个文件 `<Srv>_aimrt_rpc_ros2.py`）：
+
+```python
+from protocols.ros2.rpc_stubs.MoveJ_aimrt_rpc_ros2 import MoveJService, MoveJServiceProxy
 ```

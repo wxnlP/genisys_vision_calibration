@@ -1,30 +1,41 @@
 #!/usr/bin/env bash
-# 从 protocols/pb/{aimrt,genisys}/*.proto 生成 Python 模块到 protocols/pb/_gen。
 set -euo pipefail
+shopt -s nullglob
 
-cd "$(dirname "$0")/.."
+fail() {
+  printf '%s\n' "$*" >&2
+  exit 1
+}
 
-PROTO_ROOT=protocols/pb
-GEN_DIR="$PROTO_ROOT/_gen"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/pb"
+GEN_DIR="$ROOT/_gen"
+includes=()
+protos=()
+for dir in "$ROOT"/*/; do
+  [[ "$dir" != "$GEN_DIR/" ]] || continue
+  files=("$dir"*.proto)
+  ((${#files[@]})) || continue
+  includes+=(-I "${dir%/}")
+  protos+=("${files[@]}")
+done
+((${#protos[@]})) || fail "未在 $ROOT 的一级包目录中找到 .proto 文件。"
+command -v protoc >/dev/null || fail "未找到 protoc，请先安装 protobuf 编译器。"
 
-if ! command -v protoc >/dev/null 2>&1; then
-    echo "未找到 protoc，请先安装 protobuf 编译器。" >&2
-    exit 1
+rpc_args=()
+if plugin=$(command -v protoc_plugin_py_gen_aimrt_py_rpc); then
+  rpc_args=(--aimrt_rpc_out="$GEN_DIR" --plugin=protoc-gen-aimrt_rpc="$plugin")
+else
+  printf '%s\n' "未找到 protoc_plugin_py_gen_aimrt_py_rpc，跳过 AimRT RPC 桩生成。" >&2
 fi
 
 mkdir -p "$GEN_DIR"
+protoc "${includes[@]}" --python_out="$GEN_DIR" --pyi_out="$GEN_DIR" \
+  "${rpc_args[@]}" "${protos[@]}" || fail "Protobuf Python 代码生成失败。"
 
-protoc -I "$PROTO_ROOT/aimrt" \
-       -I "$PROTO_ROOT/genisys" \
-       --python_out="$GEN_DIR" \
-       --pyi_out="$GEN_DIR" \
-       "$PROTO_ROOT"/aimrt/*.proto \
-       "$PROTO_ROOT"/genisys/*.proto
-
-# 把跨文件的绝对 import 改成相对 import，便于按包导入
-sed -i -E 's/^import ([A-Za-z0-9_]+_pb2) as ([A-Za-z0-9_]+)$/from . import \1 as \2/' \
-    "$GEN_DIR"/*_pb2.py "$GEN_DIR"/*_pb2.pyi
+modules=("$GEN_DIR"/*_pb2.py "$GEN_DIR"/*_pb2.pyi)
+if ((${#modules[@]})); then
+  sed -i -E 's/^import ([A-Za-z0-9_]+_pb2)( as [A-Za-z0-9_]+)?$/from . import \1\2/' "${modules[@]}"
+fi
 
 touch "$GEN_DIR/__init__.py"
-
-echo "已生成到 $GEN_DIR"
+printf '已生成：%s\n' "$GEN_DIR"

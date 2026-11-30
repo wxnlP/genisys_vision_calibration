@@ -13,20 +13,8 @@ from algo.hand_eye import CalibMode, HandEyeCalibrator
 from algo.transforms import quat_to_mat4, rotation_matrix_to_euler_zyx
 from drivers.camera import make_camera
 
-try:
-    from protocols.pb import PoseStamped
-except ModuleNotFoundError as exc:
-    raise ModuleNotFoundError(
-        "protocols/pb/_gen 不存在，请先运行 ./protocols/gen_python_proto.sh"
-    ) from exc
-
-try:
-    from genisys_msgs.msg import TaskContext
-except ModuleNotFoundError as exc:
-    raise ModuleNotFoundError(
-        "genisys_msgs 不可用；请先运行 ./protocols/build_genisys_msgs.sh "
-        "并 source protocols/ros2/install/local_setup.bash"
-    ) from exc
+from protocols.pb._gen.pose_pb2 import PoseStamped
+from genisys_msgs.msg import TaskContext
 
 
 # ==========================================================
