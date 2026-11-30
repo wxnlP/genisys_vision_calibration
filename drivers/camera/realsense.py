@@ -7,9 +7,10 @@ RealsenseCamera:
 """
 from __future__ import annotations
 
-import numpy as np
 from pathlib import Path
 from typing import Optional, Tuple
+
+import numpy as np
 
 from .base import CameraDriver, CameraFrameError
 

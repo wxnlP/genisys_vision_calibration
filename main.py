@@ -4,6 +4,7 @@ import sys
 import threading
 
 import aimrt_py
+
 from modules.hand_eye_module import HandEyeModule
 
 global_aimrt_core = None

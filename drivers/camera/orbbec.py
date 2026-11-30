@@ -12,10 +12,11 @@ OrbbecCamera:
 from __future__ import annotations
 
 import os
-import numpy as np
-import cv2
 from pathlib import Path
 from typing import Optional, Tuple
+
+import cv2
+import numpy as np
 
 from .base import CameraDriver, CameraFrameError
 
@@ -49,9 +50,12 @@ class OrbbecCamera(CameraDriver):
         # Import first so native load errors stay visible.
         try:
             from pyorbbecsdk import (
-                Pipeline, Config,
-                OBSensorType, OBFormat, OBAlignMode,
+                Config,
                 Context,
+                OBAlignMode,
+                OBFormat,
+                OBSensorType,
+                Pipeline,
             )
         except ImportError as e:
             raise RuntimeError(f"pyorbbecsdk is not installed: {e}") from e

@@ -1,95 +1,21 @@
-from dataclasses import dataclass
-
-import numpy as np
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 import aimrt_py as aimrt
 import cv2
+import numpy as np
 import rerun as rr
 import yaml
+from genisys_msgs.msg import TaskContext
 
-from modules.http_rpc import RpcClient
-from modules.task_context_motion import TaskContextMotionClient
 from algo.hand_eye import CalibMode, HandEyeCalibrator
 from algo.transforms import quat_to_mat4, rotation_matrix_to_euler_zyx
 from drivers.camera import make_camera
-
+from modules.calib_poses import CALIB_POSES_XYZ
+from modules.http_rpc import RpcClient
+from modules.task_context_motion import TaskContextMotionClient
 from protocols.pb._gen.pose_pb2 import PoseStamped
-from genisys_msgs.msg import TaskContext
-
-
-# ==========================================================
-# 预设标定位姿（笛卡尔，米 / 弧度）：(x, y, z, roll, pitch, yaw)
-# 姿态为 intrinsic ZYX 欧拉角；pitch > 0 表示末端朝下对着桌上的 ArUco。
-# ==========================================================
-CALIB_POSES_XYZ = [
-    # Center region, large pitch, yaw sweep.
-    (0.28, -0.16, 0.26, -0.30, 0.80, -0.90),
-    (0.28, -0.08, 0.26, 0.30, 0.80, -0.45),
-    (0.28, 0.00, 0.26, -0.30, 0.80, 0.00),
-    (0.28, 0.08, 0.26, 0.30, 0.80, 0.45),
-    (0.28, 0.16, 0.26, -0.30, 0.80, 0.90),
-    # Center region, medium pitch.
-    (0.27, -0.16, 0.31, 0.30, 0.55, -0.90),
-    (0.27, -0.08, 0.31, -0.30, 0.55, -0.45),
-    (0.27, 0.00, 0.31, 0.30, 0.55, 0.00),
-    (0.27, 0.08, 0.31, -0.30, 0.55, 0.45),
-    (0.27, 0.16, 0.31, 0.30, 0.55, 0.90),
-    # Center region, small pitch.
-    (0.26, -0.14, 0.34, -0.40, 0.35, -0.80),
-    (0.26, 0.00, 0.34, 0.40, 0.35, 0.00),
-    (0.26, 0.14, 0.34, -0.40, 0.35, 0.80),
-    # Forward region, yaw +/- 1 rad.
-    (0.37, 0.00, 0.27, 0.00, 0.65, 0.00),
-    (0.37, 0.00, 0.27, 0.00, 0.65, 1.00),
-    (0.37, 0.00, 0.27, 0.00, 0.65, -1.00),
-    (0.37, 0.08, 0.27, 0.50, 0.65, 0.50),
-    (0.37, -0.08, 0.27, -0.50, 0.65, -0.50),
-    # Lateral poses with larger x.
-    (0.33, 0.18, 0.27, 0.50, 0.50, 0.55),
-    (0.33, -0.18, 0.27, -0.50, 0.50, -0.55),
-    # Lateral poses with larger y.
-    (0.20, 0.22, 0.28, 0.60, 0.40, 0.70),
-    (0.20, -0.22, 0.28, -0.60, 0.40, -0.70),
-    # Diagonal forward-y poses with large roll.
-    (0.24, -0.20, 0.31, 0.70, 0.45, -1.00),
-    (0.24, 0.20, 0.31, -0.70, 0.45, 1.00),
-    (0.25, -0.15, 0.29, -0.60, 0.62, -0.50),
-    (0.25, 0.15, 0.29, 0.60, 0.62, 0.50),
-    # High poses.
-    (0.21, -0.09, 0.40, -0.40, 0.25, -0.60),
-    (0.21, 0.00, 0.40, 0.40, 0.25, 0.00),
-    (0.21, 0.09, 0.40, -0.40, 0.25, 0.60),
-    (0.20, -0.09, 0.40, 0.40, 0.28, -0.60),
-    (0.20, 0.09, 0.40, -0.40, 0.28, 0.60),
-    # Low poses.
-    (0.30, -0.10, 0.24, 0.40, 0.70, -0.70),
-    (0.30, 0.00, 0.24, 0.00, 0.75, 0.00),
-    (0.30, 0.10, 0.24, -0.40, 0.70, 0.70),
-    # Roll extremes.
-    (0.26, 0.12, 0.30, 0.80, 0.50, 0.30),
-    (0.26, -0.12, 0.30, -0.80, 0.50, -0.30),
-    # Large roll and yaw combinations for rotation diversity.
-    (0.29, -0.10, 0.28, 0.90, 0.60, -0.40),
-    (0.29, 0.10, 0.28, -0.90, 0.60, 0.40),
-    (0.28, -0.18, 0.30, 0.85, 0.55, -0.80),
-    (0.28, 0.18, 0.30, -0.85, 0.55, 0.80),
-    # Forward reach with different roll/yaw combinations.
-    (0.35, -0.12, 0.30, 0.60, 0.58, -0.70),
-    (0.35, 0.12, 0.30, -0.60, 0.58, 0.70),
-    (0.34, -0.06, 0.28, 0.40, 0.72, 0.80),
-    (0.34, 0.06, 0.28, -0.40, 0.72, -0.80),
-    # High poses with large roll.
-    (0.22, -0.14, 0.38, 0.75, 0.32, -0.70),
-    (0.22, 0.14, 0.38, -0.75, 0.32, 0.70),
-    # Lateral poses with large pitch and opposite yaw.
-    (0.31, 0.20, 0.27, 0.30, 0.68, 0.95),
-    (0.31, -0.20, 0.27, -0.30, 0.68, -0.95),
-    # Mid-range poses covering roll, pitch, and yaw.
-    (0.30, 0.05, 0.32, 0.75, 0.42, 0.65),
-    (0.30, -0.05, 0.32, -0.75, 0.42, -0.65),
-]
 
 MIN_CALIB_SAMPLES = 5
 AUTO_MARKER_TIMEOUT_S = 2.5
@@ -161,6 +87,13 @@ class HandEyeModule(aimrt.ModuleBase):
         if self._mode not in ("normal", "motion_only"):
             raise ValueError(f"Unsupported mode: {self._mode!r}; expected normal or motion_only")
 
+        self.rpc = RpcClient(rpc_url, rpc_timeout_s)
+        self.motion = TaskContextMotionClient(
+            self.rpc,
+            self.logger,
+            should_stop=lambda: not self.running,
+        )
+
         # 执行器
         self.work_executor = self.core.GetExecutorManager().GetExecutor(work_executor_name)
 
@@ -170,13 +103,6 @@ class HandEyeModule(aimrt.ModuleBase):
 
         self.sub_task_context = self.core.GetChannelHandle().GetSubscriber(sub_task_context_topic)
         aimrt.Subscribe(self.sub_task_context, TaskContext, self.motion.on_context)
-
-        self.rpc = RpcClient(rpc_url, rpc_timeout_s)
-        self.motion = TaskContextMotionClient(
-            self.rpc,
-            self.logger,
-            should_stop=lambda: not self.running,
-        )
 
         if self._mode == "motion_only":
             aimrt.info(self.logger, f"[init] mode=motion_only rpc={rpc_url}")
