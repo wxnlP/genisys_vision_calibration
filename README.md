@@ -16,7 +16,7 @@ genisys 机械臂手眼标定（Eye-in-Hand / TSAI），标定 **法兰与相机
 - 用 `MoveJPose` 遍历预设点位，订阅 `/genisys/task_context` 判断运动完成；
 - ArUco 提供 `T_marker2cam`；
 - 多组 `(T_gripper2base, T_marker2cam)` 求解，结果保存到
-  `cfg/calibration/<camera.type>/hand_eye.npz`。
+  `calibration.save_path` 指定的文件（相对项目根目录或绝对路径）。
 
 注意：采样使用的是法兰位姿 `/genisys/flange_pose`，不是 TCP；因此标定结果是相机与法兰之间的变换。
 
@@ -80,7 +80,6 @@ export AIMRT_PLUGIN_DIR="$("${HOME}/miniconda3/envs/robo_aimrt/bin/python" -c \
 | mode | 行为 |
 |:---|:---|
 | `normal` | 走位 + ArUco 识别 + 采样 + 求解保存 |
-| `vision_only` | 只开相机识别，不运动、不求解 |
 | `motion_only` | 只走预设点位，不采样、不求解 |
 
 ## 配置参数
@@ -93,7 +92,7 @@ export AIMRT_PLUGIN_DIR="$("${HOME}/miniconda3/envs/robo_aimrt/bin/python" -c \
 | `rpc_timeout_s` | HTTP 请求超时，秒 | `30` |
 | `sub_flange_pose_topic` | 法兰位姿话题，作为 `T_gripper2base` | `/genisys/flange_pose` |
 | `sub_task_context_topic` | 运动完成状态话题 | `/genisys/task_context` |
-| `mode` | 运行模式：`normal` / `vision_only` / `motion_only` | `motion_only` |
+| `mode` | 运行模式：`normal` / `motion_only` | `motion_only` |
 | `camera.type` | 相机驱动类型 | `orbbec_gemini305` |
 | `camera.color_width` / `color_height` | 彩色图分辨率 | `1280 × 720` |
 | `camera.fps` | 采集帧率 | `30` |
@@ -101,8 +100,3 @@ export AIMRT_PLUGIN_DIR="$("${HOME}/miniconda3/envs/robo_aimrt/bin/python" -c \
 | `calibration.aruco.dict_id` | OpenCV ArUco 字典 ID | `0`（`DICT_4X4_50`） |
 | `calibration.aruco.target_marker_id` | 只检测该 ID；不填/null 则取最近的标记 | `0` |
 | `calibration.hand_eye_method` | OpenCV 手眼求解方法 | `TSAI` |
-| `rerun.enabled` | 是否启用 rerun 可视化 | `true` |
-| `rerun.grpc_port` | rerun gRPC 端口 | `9876` |
-| `rerun.jpeg_quality` | rerun 图像 JPEG 质量 | `80` |
-| `rerun.log_every_n_frames` | 每 N 帧记录一次 | `1` |
-| `rerun.save_rrd` | 保存 `.rrd` 的路径；空则不保存 | `""` |

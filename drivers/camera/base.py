@@ -5,7 +5,7 @@ CameraDriver:
   get_frame(): return one BGR color frame and one depth-mm frame.
   K / D: camera matrix and distortion coefficients.
   warm_up(): drop early frames before inference or calibration.
-  setup_aruco() / detect_aruco() / draw_aruco(): optional ArUco helpers.
+  setup_aruco() / detect_and_draw_aruco(): optional ArUco helpers.
 """
 from __future__ import annotations
 
@@ -95,13 +95,8 @@ class CameraDriver(ABC):
         from algo.aruco_pose import ArUcoDetector
         self._aruco = ArUcoDetector(marker_length_m, dict_id, target_marker_id)
 
-    def detect_aruco(self, bgr: np.ndarray):
-        """Detect an ArUco marker. Call setup_aruco first."""
-        return self._aruco.detect(bgr, self.K, self.D)
-
-    def draw_aruco(self, bgr: np.ndarray) -> np.ndarray:
-        """Draw detected ArUco markers. Call setup_aruco first."""
-        return self._aruco.draw_detected(bgr, self.K, self.D)
+    def detect_and_draw_aruco(self, bgr: np.ndarray):
+        return self._aruco.detect_and_draw(bgr, self.K, self.D)
 
     # Context manager
 

@@ -11,11 +11,11 @@ __all__ = ["CameraDriver", "CameraFrameError", "OrbbecCamera", "RealsenseCamera"
 
 def make_camera(cfg: dict) -> CameraDriver:
     """Create a camera driver from the camera section of the config."""
-    cam_cfg  = cfg.get("camera", {})
-    cam_type = cam_cfg.get("type", "").lower()
-    w   = cam_cfg.get("color_width",  1280)
-    h   = cam_cfg.get("color_height", 720)
-    fps = cam_cfg.get("fps", 30)
+    cam_cfg  = cfg["camera"]
+    cam_type = cam_cfg["type"].lower()
+    w   = cam_cfg["color_width"]
+    h   = cam_cfg["color_height"]
+    fps = cam_cfg["fps"]
 
     # 可选的内参/畸变文件目录：<项目根>/cfg/calibration/<camera.type>/
     _root     = Path(__file__).resolve().parent.parent.parent
