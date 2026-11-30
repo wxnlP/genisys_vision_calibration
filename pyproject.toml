@@ -1,0 +1,5 @@
+[tool.ruff]
+line-length = 100
+extend-exclude = ["build", "install", "log"]
+
+lint.select = ["F", "I"]
