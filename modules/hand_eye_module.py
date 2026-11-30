@@ -179,7 +179,6 @@ class HandEyeModule(aimrt.ModuleBase):
         cam_cfg = config["camera"]
         aruco_cfg = config["calibration"]["aruco"]
         he_method = config["calibration"].get("hand_eye_method", "TSAI")
-        motion_cfg = config.get("motion") or {}
         rr_cfg = config.get("rerun") or {}
         self._rr_enabled = bool(rr_cfg.get("enabled", True))
         self._rr_port = int(rr_cfg.get("grpc_port", 9876))
@@ -196,14 +195,7 @@ class HandEyeModule(aimrt.ModuleBase):
         # genisys 运动 RPC 只回执受理结果，完成状态由 task_context 的终态决定。
         self.rpc = RpcClient(rpc_url, rpc_timeout_s)
         self.motion = TaskContextMotionClient(
-            self.rpc,
-            log_info=lambda msg: aimrt.info(self.logger, msg),
-            log_warn=lambda msg: aimrt.warn(self.logger, msg),
-            should_stop=lambda: not self.running,
-            timeout_margin_s=float(motion_cfg.get("timeout_margin_s", 3.0)),
-            min_timeout_s=float(motion_cfg.get("min_timeout_s", 5.0)),
-            move_retry=int(motion_cfg.get("move_retry", 2)),
-            retry_delay_s=float(motion_cfg.get("retry_delay_s", 0.5)),
+            self.rpc, self.logger, should_stop=lambda: not self.running,
         )
         self.sub_task_context = self.core.GetChannelHandle().GetSubscriber(
             sub_task_context_topic)

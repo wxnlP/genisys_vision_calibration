@@ -57,13 +57,6 @@ HandEyeModule:
   # 运动完成状态：genisys_msgs/msg/TaskContext
   sub_task_context_topic: /genisys/task_context
 
-  # Move* RPC 受理即返回，完成状态由 task_context 的终态决定
-  motion:
-    timeout_margin_s: 3.0            # 超时 = duration_ms + margin
-    min_timeout_s: 5.0
-    move_retry: 2                    # 控制器忙导致拒绝时的重试次数
-    retry_delay_s: 0.5               # 被拒绝后重试前的等待
-
   mode: motion_only
 
   # ---- 手眼标定参数----

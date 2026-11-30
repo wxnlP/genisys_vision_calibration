@@ -93,10 +93,6 @@ export AIMRT_PLUGIN_DIR="$("${HOME}/miniconda3/envs/robo_aimrt/bin/python" -c \
 | `rpc_timeout_s` | HTTP 请求超时，秒 | `30` |
 | `sub_flange_pose_topic` | 法兰位姿话题，作为 `T_gripper2base` | `/genisys/flange_pose` |
 | `sub_task_context_topic` | 运动完成状态话题 | `/genisys/task_context` |
-| `motion.timeout_margin_s` | 等待超时 = `duration_ms/1000 + margin` | `3.0` |
-| `motion.min_timeout_s` | 单次运动最小等待时间，秒 | `5.0` |
-| `motion.move_retry` | 控制器忙/拒绝时的重试次数 | `2` |
-| `motion.retry_delay_s` | 拒绝后重试前的等待，秒 | `0.5` |
 | `mode` | 运行模式：`normal` / `vision_only` / `motion_only` | `motion_only` |
 | `camera.type` | 相机驱动类型 | `orbbec_gemini305` |
 | `camera.color_width` / `color_height` | 彩色图分辨率 | `1280 × 720` |
