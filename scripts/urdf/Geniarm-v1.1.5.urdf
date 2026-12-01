@@ -1,0 +1,398 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<!-- v1.1.5 定版：几何/运动学取 SolidWorks 导出（wrist3 轴向按 v1.1.4 的 q6 约定归一为 +1，
+     d6=0.0335）；动力学按 pic/1.png～7.png 的 CAD 质量属性报告替换（未变零件沿用 v1.1.4 值，
+     wrist1/wrist2 用 pic/5.png、pic/6.png 的新值）。详见同目录 README.md。 -->
+<robot
+  name="Geniarm-v1.1.5">
+  <link
+    name="base_link">
+    <inertial>
+      <origin
+        xyz="-0.001712 -0.000029 0.040108"
+        rpy="0 0 0" />
+      <mass
+        value="1.27000000" />
+      <inertia
+        ixx="0.00341534"
+        ixy="-0.00000047"
+        ixz="-0.00003212"
+        iyy="0.00267588"
+        iyz="-0.00000019"
+        izz="0.00341499" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Geniarm-v1.1.5/meshes/base_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Geniarm-v1.1.5/meshes/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="shoulder_link">
+    <inertial>
+      <origin
+        xyz="0.004610 0.000543 -0.029142"
+        rpy="0 0 0" />
+      <mass
+        value="0.21500000" />
+      <inertia
+        ixx="0.00030957"
+        ixy="-0.00000179"
+        ixz="-0.00004071"
+        iyy="0.00020740"
+        iyz="-0.00000340"
+        izz="0.00028536" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Geniarm-v1.1.5/meshes/shoulder_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Geniarm-v1.1.5/meshes/shoulder_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="shoulder_joint"
+    type="revolute">
+    <origin
+      xyz="0 0 0.1459"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="shoulder_link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-2.61"
+      upper="2.61"
+      effort="27"
+      velocity="50" />
+  </joint>
+  <link
+    name="upper_arm_link">
+    <inertial>
+      <origin
+        xyz="0.130000 -0.000045 0.000000"
+        rpy="0 0 0" />
+      <mass
+        value="1.11100000" />
+      <inertia
+        ixx="0.00058895"
+        ixy="0.00000000"
+        ixz="-0.00020503"
+        iyy="0.01612706"
+        iyz="0.00000000"
+        izz="0.01598478" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Geniarm-v1.1.5/meshes/upper_arm_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Geniarm-v1.1.5/meshes/upper_arm_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="upper_arm_joint"
+    type="revolute">
+    <origin
+      xyz="0.02 0 0"
+      rpy="1.5708 0 3.1416" />
+    <parent
+      link="shoulder_link" />
+    <child
+      link="upper_arm_link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="0"
+      upper="3.7"
+      effort="27"
+      velocity="50" />
+  </joint>
+  <link
+    name="elbow_link">
+    <inertial>
+      <origin
+        xyz="0.171210 -0.012609 0.000759"
+        rpy="0 0 0" />
+      <mass
+        value="0.68200000" />
+      <inertia
+        ixx="0.00062101"
+        ixy="-0.00077041"
+        ixz="-0.00006785"
+        iyy="0.00615984"
+        iyz="-0.00000610"
+        izz="0.00618878" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Geniarm-v1.1.5/meshes/elbow_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Geniarm-v1.1.5/meshes/elbow_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="elbow_joint"
+    type="revolute">
+    <origin
+      xyz="0.26 0 0"
+      rpy="0 0 2.9084" />
+    <parent
+      link="upper_arm_link" />
+    <child
+      link="elbow_link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-3.7"
+      upper="0"
+      effort="27"
+      velocity="50" />
+  </joint>
+  <link
+    name="wrist1_link">
+    <inertial>
+      <origin
+        xyz="0.062018 -0.059388 -0.000649"
+        rpy="0 0 0" />
+      <mass
+        value="0.441" />
+      <inertia
+        ixx="0.000456290"
+        ixy="0.000255590"
+        ixz="-0.000005589"
+        iyy="0.000537479"
+        iyz="0.000004932"
+        izz="0.000684587" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Geniarm-v1.1.5/meshes/wrist1_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Geniarm-v1.1.5/meshes/wrist1_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="wrist1_joint"
+    type="revolute">
+    <origin
+      xyz="0.24668 0 0"
+      rpy="0 0 0.23318" />
+    <parent
+      link="elbow_link" />
+    <child
+      link="wrist1_link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-1.5708"
+      upper="1.5708"
+      effort="7"
+      velocity="200" />
+  </joint>
+  <link
+    name="wrist2_link">
+    <inertial>
+      <origin
+        xyz="0.000374 -0.002002 -0.003453"
+        rpy="0 0 0" />
+      <mass
+        value="0.378" />
+      <inertia
+        ixx="0.000211771"
+        ixy="0.000000006"
+        ixz="-0.000000078"
+        iyy="0.000217010"
+        iyz="0.000004265"
+        izz="0.000161552" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Geniarm-v1.1.5/meshes/wrist2_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Geniarm-v1.1.5/meshes/wrist2_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="wrist2_joint"
+    type="revolute">
+    <origin
+      xyz="0.075 0 0"
+      rpy="0 1.5708 1.5708" />
+    <parent
+      link="wrist1_link" />
+    <child
+      link="wrist2_link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-1.5708"
+      upper="1.5708"
+      effort="7"
+      velocity="200" />
+  </joint>
+  <link
+    name="wrist3_link">
+    <inertial>
+      <origin
+        xyz="-0.00062904 2.9184E-10 -0.0031029"
+        rpy="0 0 0" />
+      <mass
+        value="0.0087849" />
+      <inertia
+        ixx="7.7805E-07"
+        ixy="2.0401E-14"
+        ixz="2.394E-10"
+        iyy="6.3981E-07"
+        iyz="-4.5275E-15"
+        izz="1.3631E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Geniarm-v1.1.5/meshes/wrist3_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.89804 0.91765 0.92941 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Geniarm-v1.1.5/meshes/wrist3_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="wrist3_joint"
+    type="revolute">
+    <origin
+      xyz="0 -0.0335 0"
+      rpy="-1.5708 0 -3.1416" />
+    <parent
+      link="wrist2_link" />
+    <child
+      link="wrist3_link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-1.5708"
+      upper="1.5708"
+      effort="7"
+      velocity="200" />
+  </joint>
+</robot>

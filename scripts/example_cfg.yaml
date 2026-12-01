@@ -1,0 +1,4 @@
+urdf: urdf/Geniarm-v1.1.5.urdf
+center: [0.27, 0.0, 0.31, 17.188733854, 31.512678732, 0.0]
+tcp_offset: [0, 0, 0.14, -90, -90, 0]
+output: geniarm_calib_poses.py
