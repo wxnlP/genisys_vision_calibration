@@ -185,7 +185,7 @@ class HandEyeModule(aimrt.ModuleBase):
                 if not self.running:
                     return
                 label = f"pose {index}/{total}"
-                aimrt.info(self.logger, f"[{label}] target={pose}")
+                aimrt.info(self.logger, f"[{label}] target_xyz_m_rpy_deg={pose}")
                 out = self.motion.move_to_pose(*pose, label=label)
                 if not out.ok:
                     aimrt.warn(self.logger, f"[{label}] move failed, skip: {out.reason}")
@@ -207,7 +207,7 @@ class HandEyeModule(aimrt.ModuleBase):
             label = f"pose {idx + 1}/{total}"
             aimrt.info(
                 self.logger,
-                f"[{label}] x={x:.3f} y={y:.3f} z={z:.3f} rpy=({roll:.2f},{pitch:.2f},{yaw:.2f})",
+                f"[{label}] x={x:.3f} y={y:.3f} z={z:.3f} rpy_deg=({roll:.2f},{pitch:.2f},{yaw:.2f})",
             )
             out = self.motion.move_to_pose(x, y, z, roll, pitch, yaw, label=label)
             if not out.ok:
@@ -221,7 +221,7 @@ class HandEyeModule(aimrt.ModuleBase):
                 continue
             T = feedback.pose
             t = T[:3, 3]
-            r, p, yy = rotation_matrix_to_euler_zyx(T[:3, :3])
+            r, p, yy = np.rad2deg(rotation_matrix_to_euler_zyx(T[:3, :3]))
             aimrt.info(
                 self.logger,
                 f"[{label}] reached flange x={t[0]:+.4f} y={t[1]:+.4f} z={t[2]:+.4f} "

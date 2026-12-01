@@ -3,6 +3,7 @@ from __future__ import annotations
 import threading
 import time
 from dataclasses import dataclass
+from math import radians
 
 import aimrt_py as aimrt
 
@@ -37,6 +38,8 @@ class TaskContextMotionClient:
                 self._cond.notify_all()
 
     def move_to_pose(self, x, y, z, roll, pitch, yaw, label="move", v=0.8, a=0.4) -> MoveOutcome:
+        # Pose table RPY is in degrees; RPC expects radians.
+        roll, pitch, yaw = map(radians, (roll, pitch, yaw))
         for attempt in range(MAX_RETRIES + 1):
             if self.should_stop():
                 return MoveOutcome(False, reason="stopped")
