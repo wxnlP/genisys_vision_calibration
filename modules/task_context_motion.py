@@ -46,7 +46,7 @@ class TaskContextMotionClient:
             result = self.rpc.movej_pose(x, y, z, roll, pitch, yaw, v=v, a=a)
             if result.accepted:
                 break
-            reason = result.msg or "rejected"
+            reason = result.msg
             aimrt.warn(self.logger, f"[{label}] MoveJPose {attempt + 1}/{MAX_RETRIES + 1}: {reason}")
             if attempt == MAX_RETRIES:
                 return MoveOutcome(False, reason=reason)
@@ -62,7 +62,7 @@ class TaskContextMotionClient:
                 if task_id in self._finished:
                     state, code = self._finished.pop(task_id)
                     reason = "" if state == 3 else f"{TERMINAL_STATES[state]} code={code}"
-                    return MoveOutcome(state == 3, task_id, result.duration_ms, reason)
+                    return MoveOutcome(state != 1, task_id, result.duration_ms, reason)
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
                     return MoveOutcome(False, task_id, result.duration_ms, "task_context timeout")

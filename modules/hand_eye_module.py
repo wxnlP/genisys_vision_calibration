@@ -54,6 +54,12 @@ class HandEyeModule(aimrt.ModuleBase):
         # 运行模式：normal / motion_only
         self._mode = "normal"
 
+        # rerun（画面显示）：Initialize 里按配置读入
+        self._rr_port = None
+        self._rr_quality = None
+        self._rr_every = None
+        self._frame_i = 0
+
         # 相机 / 标定器
         self._cam = None
         self._cam_fps = 30
@@ -115,6 +121,11 @@ class HandEyeModule(aimrt.ModuleBase):
             target_marker_id=aruco_cfg["target_marker_id"],
         )
 
+        rr_cfg = config["rerun"]
+        self._rr_port = int(rr_cfg["grpc_port"])
+        self._rr_quality = int(rr_cfg["jpeg_quality"])
+        self._rr_every = int(rr_cfg["log_every_n_frames"])
+
         self._calibrator = HandEyeCalibrator(CalibMode.EYE_IN_HAND, method=he_method)
         self._save_path = Path(__file__).resolve().parent.parent / config["calibration"]["save_path"]
 
@@ -170,8 +181,13 @@ class HandEyeModule(aimrt.ModuleBase):
             self._motion_loop()
             return
 
-        rr.init("hand_eye_calib")
-        rr.serve_grpc()
+        rr.init("hand_eye_calib", spawn=False)
+        rr.serve_grpc(grpc_port=self._rr_port)
+        aimrt.info(
+            self.logger,
+            f"[rerun] serve_grpc port={self._rr_port} jpeg_q={self._rr_quality} "
+            f"every={self._rr_every}",
+        )
 
         if not self._wait_feedback():
             return
@@ -318,6 +334,10 @@ class HandEyeModule(aimrt.ModuleBase):
                 cv2.LINE_AA,
             )
 
+        self._frame_i += 1
+        if self._frame_i % self._rr_every:
+            return
+
         n = self._calibrator.n_samples
         if marker is not None:
             osd(
@@ -355,4 +375,4 @@ class HandEyeModule(aimrt.ModuleBase):
             )
 
         rgb = cv2.cvtColor(vis, cv2.COLOR_BGR2RGB)
-        rr.log("camera", rr.Image(rgb).compress())
+        rr.log("camera", rr.Image(rgb).compress(jpeg_quality=self._rr_quality))

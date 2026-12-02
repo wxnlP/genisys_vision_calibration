@@ -80,7 +80,7 @@ dependencies = [
     { name = "protobuf" },
 ]
 wheels = [
-    { url = "https://gh-proxy.org/https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp312-cp312-linux_aarch64.whl", hash = "sha256:06720b879ce0e8b338172572318dd2e53e49cc0a6aa4f31ae110d78071d14670" },
+    { url = "https://gh-proxy.org/https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp312-cp312-linux_aarch64.whl", hash = "sha256:336cf183e92f05ba820ee18cfb464ac93107667d9c97f06ab1e4f9cc71569bcb" },
 ]
 
 [package.metadata]

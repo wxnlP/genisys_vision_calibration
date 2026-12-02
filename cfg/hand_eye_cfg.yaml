@@ -52,11 +52,11 @@ HandEyeModule:
   rpc_timeout_s: 30
   sub_flange_pose_topic: /genisys/flange_pose
   sub_task_context_topic: /genisys/task_context
-  mode: motion_only
+  mode: normal
   camera:
     type: orbbec_gemini305
-    color_width: 1280
-    color_height: 720
+    color_width: 848
+    color_height: 530
     fps: 30
   calibration:
     aruco:
@@ -65,3 +65,7 @@ HandEyeModule:
       target_marker_id: 0
     hand_eye_method: TSAI
     save_path: cfg/calibration/orbbec_gemini305/hand_eye.npz
+  rerun:
+    grpc_port: 9876            # PC 上连：rerun rerun+http://<机器人IP>:9876/proxy
+    jpeg_quality: 70           # 95(默认) 单帧 40~110KB；70 约 9~30KB
+    log_every_n_frames: 4      # 隔 4 帧推一张，30fps -> ~7.5fps；卡就再调大
