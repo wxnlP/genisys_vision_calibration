@@ -48,29 +48,20 @@ aimrt:
 # Module custom configuration
 HandEyeModule:
   work_executor: work_thread_pool
-
-  # ---- genisys 控制接口 ----
-  rpc_url: http://127.0.0.1:50080     # net_plugin HTTP 端口
+  rpc_url: http://127.0.0.1:50080
   rpc_timeout_s: 30
-  # 标定样本的 T_gripper2base 取法兰位姿（相机安装基准）
   sub_flange_pose_topic: /genisys/flange_pose
-  # 运动完成状态：genisys_msgs/msg/TaskContext
   sub_task_context_topic: /genisys/task_context
-
   mode: motion_only
-
-  # ---- 手眼标定参数----
-
   camera:
     type: orbbec_gemini305
     color_width: 1280
     color_height: 720
     fps: 30
-
   calibration:
     aruco:
       marker_length_m: 0.1
       dict_id: 0
       target_marker_id: 0
     hand_eye_method: TSAI
-    save_path: cfg/calibration/orbbec_gemini305/hand_eye.npz  # 相对项目根目录，也可填绝对路径
+    save_path: cfg/calibration/orbbec_gemini305/hand_eye.npz
