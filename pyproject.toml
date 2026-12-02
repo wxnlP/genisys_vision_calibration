@@ -3,13 +3,14 @@ name = "genisys-vision-calibration"
 version = "0.1.0"
 requires-python = ">=3.10"
 dependencies = [
-    "aimrt_py @ https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp310-cp310-linux_x86_64.whl ; python_version == '3.10' and platform_machine == 'x86_64'",
-    "aimrt_py @ https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp310-cp310-linux_aarch64.whl ; python_version == '3.10' and platform_machine == 'aarch64'",
-    "aimrt_py @ https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp312-cp312-linux_aarch64.whl ; python_version == '3.12' and platform_machine == 'aarch64'",
+    "aimrt_py @ https://gh-proxy.org/https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp310-cp310-linux_x86_64.whl ; python_version == '3.10' and platform_machine == 'x86_64'",
+    "aimrt_py @ https://gh-proxy.org/https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp310-cp310-linux_aarch64.whl ; python_version == '3.10' and platform_machine == 'aarch64'",
+    "aimrt_py @ https://gh-proxy.org/https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp312-cp312-linux_aarch64.whl ; python_version == '3.12' and platform_machine == 'aarch64'",
     "pyyaml>=6.0.4",
     "ruff>=0.17.6",
     "pyorbbecsdk2>=2.1.3",
     "rerun-sdk>=0.23.1",
+    "requests>=2.34.2",
 ]
 
 [[tool.uv.index]]

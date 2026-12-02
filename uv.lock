@@ -34,7 +34,7 @@ wheels = [
 [[package]]
 name = "aimrt-py"
 version = "1.7.1"
-source = { url = "https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp310-cp310-linux_aarch64.whl" }
+source = { url = "https://gh-proxy.org/https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp310-cp310-linux_aarch64.whl" }
 resolution-markers = [
     "python_full_version < '3.11' and platform_machine == 'aarch64' and sys_platform == 'linux'",
     "python_full_version < '3.11' and platform_machine == 'aarch64' and sys_platform != 'darwin' and sys_platform != 'linux'",
@@ -44,7 +44,7 @@ dependencies = [
     { name = "protobuf" },
 ]
 wheels = [
-    { url = "https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp310-cp310-linux_aarch64.whl", hash = "sha256:ac82f30f6ce8083327febc9ed0176c9132eb1b14891eb05f573640384037b75b" },
+    { url = "https://gh-proxy.org/https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp310-cp310-linux_aarch64.whl", hash = "sha256:ac82f30f6ce8083327febc9ed0176c9132eb1b14891eb05f573640384037b75b" },
 ]
 
 [package.metadata]
@@ -53,7 +53,7 @@ requires-dist = [{ name = "protobuf", specifier = ">=3.20.0" }]
 [[package]]
 name = "aimrt-py"
 version = "1.7.1"
-source = { url = "https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp310-cp310-linux_x86_64.whl" }
+source = { url = "https://gh-proxy.org/https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp310-cp310-linux_x86_64.whl" }
 resolution-markers = [
     "python_full_version < '3.11' and platform_machine == 'x86_64' and sys_platform != 'darwin'",
     "python_full_version < '3.11' and platform_machine == 'x86_64' and sys_platform == 'darwin'",
@@ -62,7 +62,7 @@ dependencies = [
     { name = "protobuf" },
 ]
 wheels = [
-    { url = "https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp310-cp310-linux_x86_64.whl", hash = "sha256:a7105f4faa89bab7db161044e8e7508a90340c77668545c897182276a502c58e" },
+    { url = "https://gh-proxy.org/https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp310-cp310-linux_x86_64.whl", hash = "sha256:a7105f4faa89bab7db161044e8e7508a90340c77668545c897182276a502c58e" },
 ]
 
 [package.metadata]
@@ -71,7 +71,7 @@ requires-dist = [{ name = "protobuf", specifier = ">=3.20.0" }]
 [[package]]
 name = "aimrt-py"
 version = "1.7.1"
-source = { url = "https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp312-cp312-linux_aarch64.whl" }
+source = { url = "https://gh-proxy.org/https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp312-cp312-linux_aarch64.whl" }
 resolution-markers = [
     "python_full_version == '3.12.*' and platform_machine == 'aarch64' and sys_platform != 'darwin'",
     "python_full_version == '3.12.*' and platform_machine == 'aarch64' and sys_platform == 'darwin'",
@@ -80,7 +80,7 @@ dependencies = [
     { name = "protobuf" },
 ]
 wheels = [
-    { url = "https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp312-cp312-linux_aarch64.whl", hash = "sha256:06720b879ce0e8b338172572318dd2e53e49cc0a6aa4f31ae110d78071d14670" },
+    { url = "https://gh-proxy.org/https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp312-cp312-linux_aarch64.whl", hash = "sha256:06720b879ce0e8b338172572318dd2e53e49cc0a6aa4f31ae110d78071d14670" },
 ]
 
 [package.metadata]
@@ -1102,11 +1102,12 @@ name = "genisys-vision-calibration"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
-    { name = "aimrt-py", version = "1.7.1", source = { url = "https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp310-cp310-linux_aarch64.whl" }, marker = "python_full_version < '3.11' and platform_machine == 'aarch64'" },
-    { name = "aimrt-py", version = "1.7.1", source = { url = "https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp310-cp310-linux_x86_64.whl" }, marker = "python_full_version < '3.11' and platform_machine == 'x86_64'" },
-    { name = "aimrt-py", version = "1.7.1", source = { url = "https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp312-cp312-linux_aarch64.whl" }, marker = "python_full_version == '3.12.*' and platform_machine == 'aarch64'" },
+    { name = "aimrt-py", version = "1.7.1", source = { url = "https://gh-proxy.org/https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp310-cp310-linux_aarch64.whl" }, marker = "python_full_version < '3.11' and platform_machine == 'aarch64'" },
+    { name = "aimrt-py", version = "1.7.1", source = { url = "https://gh-proxy.org/https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp310-cp310-linux_x86_64.whl" }, marker = "python_full_version < '3.11' and platform_machine == 'x86_64'" },
+    { name = "aimrt-py", version = "1.7.1", source = { url = "https://gh-proxy.org/https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp312-cp312-linux_aarch64.whl" }, marker = "python_full_version == '3.12.*' and platform_machine == 'aarch64'" },
     { name = "pyorbbecsdk2" },
     { name = "pyyaml" },
+    { name = "requests" },
     { name = "rerun-sdk", version = "0.23.1", source = { registry = "https://mirrors.ustc.edu.cn/pypi/simple" }, marker = "python_full_version < '3.12'" },
     { name = "rerun-sdk", version = "0.44.0", source = { registry = "https://mirrors.ustc.edu.cn/pypi/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "ruff" },
@@ -1120,11 +1121,12 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "aimrt-py", marker = "python_full_version == '3.10.*' and platform_machine == 'aarch64'", url = "https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp310-cp310-linux_aarch64.whl" },
-    { name = "aimrt-py", marker = "python_full_version == '3.12.*' and platform_machine == 'aarch64'", url = "https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp312-cp312-linux_aarch64.whl" },
-    { name = "aimrt-py", marker = "python_full_version == '3.10.*' and platform_machine == 'x86_64'", url = "https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp310-cp310-linux_x86_64.whl" },
+    { name = "aimrt-py", marker = "python_full_version == '3.10.*' and platform_machine == 'aarch64'", url = "https://gh-proxy.org/https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp310-cp310-linux_aarch64.whl" },
+    { name = "aimrt-py", marker = "python_full_version == '3.12.*' and platform_machine == 'aarch64'", url = "https://gh-proxy.org/https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp312-cp312-linux_aarch64.whl" },
+    { name = "aimrt-py", marker = "python_full_version == '3.10.*' and platform_machine == 'x86_64'", url = "https://gh-proxy.org/https://github.com/wxnlP/AimRT/releases/download/v1.7.1-rc1/aimrt_py-1.7.1-cp310-cp310-linux_x86_64.whl" },
     { name = "pyorbbecsdk2", specifier = ">=2.1.3" },
     { name = "pyyaml", specifier = ">=6.0.4" },
+    { name = "requests", specifier = ">=2.34.2" },
     { name = "rerun-sdk", specifier = ">=0.23.1" },
     { name = "ruff", specifier = ">=0.17.6" },
 ]
