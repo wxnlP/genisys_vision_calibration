@@ -20,19 +20,39 @@ genisys 机械臂手眼标定（Eye-in-Hand / TSAI），标定 **法兰与相机
 
 注意：采样使用的是法兰位姿 `/genisys/flange_pose`，不是 TCP；因此标定结果是相机与法兰之间的变换。
 
-## 环境依赖与启动前准备
+## 环境配置
 
-### ROS2 / ROS Message
+### 安装 ROS2
 
-程序使用 `genisys_msgs/msg/TaskContext`（ROS2 消息）判断运动完成，依赖 ROS2 类型支持。
-启动前先让 ROS2 和本工程构建的 `genisys_msgs` 可见：
+> 仅支持 humble 和 jazzy
+
+根据指引安装 ROS2
 
 ```bash
-source /opt/ros/humble/setup.bash
-source protocols/ros2/install/local_setup.bash
+wget http://fishros.com/install -O fishros && . fishros
 ```
 
-`start_hand_eye.sh` 会自动执行这两步；手动运行 `main.py` 时必须先 source。
+### uv 环境
+
+- 安装 uv
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+- 配置环境
+
+```bash
+uv sync --no-dev
+```
+
+- 激活环境
+
+```bash
+source ./.venv/bin/activate
+```
+
+### ROS Message
 
 首次使用或同步新版协议后，重新构建 `genisys_msgs`：
 
@@ -40,39 +60,18 @@ source protocols/ros2/install/local_setup.bash
 ./protocols/build_genisys_msgs.sh
 ```
 
-协议目录、IDL 和 ROS2 构建细节见 [protocols/README.md](protocols/README.md)。
+### protobuf
 
-### Python / 运行环境
-
-- Python 依赖：`aimrt_py`、`numpy`、OpenCV（含 aruco 模块）、`rerun-sdk`、`PyYAML`、`requests`；
 - 首次使用前生成 protobuf Python 模块：
 
-  ```bash
-  ./protocols/gen_python_proto.sh
-  ```
-
-- genisys 已启动：HTTP RPC `127.0.0.1:50080`，zenoh 话题`/genisys/flange_pose`、`/genisys/task_context`。
-
-生成/构建脚本和目录说明见 [protocols/README.md](protocols/README.md)。
+```bash
+./protocols/gen_python_proto.sh
+```
 
 ## 启动
 
 ```bash
-./start_hand_eye.sh
-```
-
-脚本使用 `cfg/hand_eye_cfg.yaml`，并自动设置 `AIMRT_PLUGIN_DIR`、source ROS2 与
-`genisys_msgs`。如果 conda 环境不在默认路径，修改脚本里的 `PYTHON_BIN`。
-
-手动启动：
-
-```bash
-source /opt/ros/humble/setup.bash
-source protocols/ros2/install/local_setup.bash
-export AIMRT_PLUGIN_DIR="$("${HOME}/miniconda3/envs/robo_aimrt/bin/python" -c \
-  'import aimrt_py, pathlib; print(pathlib.Path(aimrt_py.__file__).resolve().parent)')"
-"${HOME}/miniconda3/envs/robo_aimrt/bin/python" main.py \
-  --cfg_file_path=cfg/hand_eye_cfg.yaml
+./start_hand_eye.sh ./cfg/hand_eye_cfg.yaml
 ```
 
 运行模式：
@@ -94,9 +93,40 @@ export AIMRT_PLUGIN_DIR="$("${HOME}/miniconda3/envs/robo_aimrt/bin/python" -c \
 | `sub_task_context_topic` | 运动完成状态话题 | `/genisys/task_context` |
 | `mode` | 运行模式：`normal` / `motion_only` | `motion_only` |
 | `camera.type` | 相机驱动类型 | `orbbec_gemini305` |
-| `camera.color_width` / `color_height` | 彩色图分辨率 | `1280 × 720` |
+| `camera.color_width` / `color_height` | 彩色图分辨率 | `848 × 530` |
 | `camera.fps` | 采集帧率 | `30` |
 | `calibration.aruco.marker_length_m` | ArUco 黑框外沿边长，米 | `0.1` |
 | `calibration.aruco.dict_id` | OpenCV ArUco 字典 ID | `0`（`DICT_4X4_50`） |
 | `calibration.aruco.target_marker_id` | 只检测该 ID；不填/null 则取最近的标记 | `0` |
 | `calibration.hand_eye_method` | OpenCV 手眼求解方法 | `TSAI` |
+
+## 手眼标定位姿生成
+
+使用手眼标定位姿生成脚本需要打开 uv 的 dev 依赖：
+
+```bash
+uv sync
+```
+
+修改`script/example_cfg.yaml`配置参数：
+
+- urdf：机械臂的 urdf 文件路径
+- center：中心位姿（一个能看清标定板的位姿），xyz位置(m)和ZYX欧拉角(deg)
+- tcp_offset：tcp的偏移，xyz位置(m)和ZYX欧拉角(deg)
+- output：输出文件路径
+
+```yaml
+urdf: urdf/Geniarm-v1.1.5.urdf
+center: [0.27, 0.0, 0.31, 17.188733854, 31.512678732, 0.0]
+tcp_offset: [0, 0, 0.14, -90, -90, 0]
+output: geniarm_calib_poses.py
+```
+
+运行脚本：
+
+```
+cd ./script/ 
+python ./generate_calib_poses.py ./example_cfg.yaml
+```
+
+将生成的文件重命名为`calib_poses.py`，替换掉`modules/calib_poses.py`即可。
