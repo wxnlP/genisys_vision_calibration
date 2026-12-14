@@ -19,11 +19,19 @@ class CameraFrameError(RuntimeError):
     """Raised after repeated camera frame acquisition failures."""
 
 
+_DISTORTION_NAMES = {
+    0: "none",
+    5: "plumb_bob",
+    8: "rational_polynomial",
+}
+
+
 class CameraDriver(ABC):
     """Common color and depth camera interface."""
 
     _FRAME_FAIL_WARN = 10
     _FRAME_FAIL_LIMIT = 60
+    stream_desc = "n/a"
 
     def _reset_frame_failures(self) -> None:
         self._frame_failures = 0
@@ -71,6 +79,11 @@ class CameraDriver(ABC):
     @abstractmethod
     def D(self) -> np.ndarray:
         """Distortion coefficients, shape (1, N), float64."""
+
+    def calibration_desc(self) -> str:
+        """本次标定使用的彩色流与畸变模型。"""
+        n = self.D.shape[1]
+        return f"{self.stream_desc}, distortion {_DISTORTION_NAMES.get(n, f'{n}-param')} ({n} params)"
 
     # Helpers
 

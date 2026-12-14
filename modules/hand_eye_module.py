@@ -63,6 +63,7 @@ class HandEyeModule(aimrt.ModuleBase):
         # 相机 / 标定器
         self._cam = None
         self._cam_fps = 30
+        self._calib_desc = ""
         self._calibrator = None
         self._save_path = None
 
@@ -195,6 +196,7 @@ class HandEyeModule(aimrt.ModuleBase):
         try:
             self._cam.open()
             self._cam.warm_up(20)
+            self._calib_desc = self._cam.calibration_desc()
             aimrt.info(self.logger, "[camera] opened")
             total = len(CALIB_POSES_XYZ)
             for index, pose in enumerate(CALIB_POSES_XYZ, 1):
@@ -305,6 +307,7 @@ class HandEyeModule(aimrt.ModuleBase):
     def _compute_and_save(self, reason: str) -> None:
         c = self._calibrator
         aimrt.info(self.logger, f"[finish] {reason}")
+        aimrt.info(self.logger, f"[camera] {self._calib_desc}")
         if c.n_samples < MIN_CALIB_SAMPLES:
             aimrt.warn(self.logger, f"[result] not enough samples: {c.n_samples} < {MIN_CALIB_SAMPLES}")
             return

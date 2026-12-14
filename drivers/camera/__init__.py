@@ -17,14 +17,12 @@ def make_camera(cfg: dict) -> CameraDriver:
     h   = cam_cfg["color_height"]
     fps = cam_cfg["fps"]
 
-    # 可选的内参/畸变文件目录：<项目根>/cfg/calibration/<camera.type>/
-    _root     = Path(__file__).resolve().parent.parent.parent
-    calib_dir = str(_root / "cfg" / "calibration" / cam_type)
-
     if "orbbec" in cam_type:
-        return OrbbecCamera(w, h, fps, calib_dir=calib_dir)
+        return OrbbecCamera(w, h, fps)
     elif "realsense" in cam_type:
-        return RealsenseCamera(w, h, fps, calib_dir=calib_dir)
+        # 可选的内参/畸变文件目录：<项目根>/cfg/calibration/<camera.type>/
+        root = Path(__file__).resolve().parent.parent.parent
+        return RealsenseCamera(w, h, fps, calib_dir=str(root / "cfg" / "calibration" / cam_type))
     else:
         raise ValueError(
             f"Unsupported camera type: {cam_type!r}\n"

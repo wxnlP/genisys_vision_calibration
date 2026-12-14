@@ -1,8 +1,8 @@
 """Orbbec camera driver (pyorbbecsdk / Orbbec SDK v2).
 
 驱动本身与具体型号无关：make_camera() 只判断 camera.type 里是否含 "orbbec"，
-所以 Gemini 2 / Gemini 305 等同一 SDK 支持的机型都走这个类，内参 K 直接从
-SDK 的 rgb_intrinsic 读取（无需内参标定）。
+所以 Gemini 2 / Gemini 305 等同一 SDK 支持的机型都走这个类，内参 K 和畸变 D
+都取自实际启用的彩色流 profile。
 
 OrbbecCamera:
   open() / close(): manage the pyorbbecsdk pipeline.
@@ -12,7 +12,6 @@ OrbbecCamera:
 from __future__ import annotations
 
 import os
-from pathlib import Path
 from typing import Optional, Tuple
 
 import cv2
@@ -29,12 +28,10 @@ class OrbbecCamera(CameraDriver):
         width: int = 1280,
         height: int = 720,
         fps: int = 30,
-        calib_dir: Optional[str] = None,
     ) -> None:
         self._w = width
         self._h = height
         self._fps = fps
-        self._calib_dir = Path(calib_dir) if calib_dir else None
 
         self._pipeline = None
         self._depth_scale_mm: float = 1.0
@@ -116,8 +113,9 @@ class OrbbecCamera(CameraDriver):
 
             self._reset_frame_failures()
 
-            # Intrinsics from SDK
-            intr = self._pipeline.get_camera_param().rgb_intrinsic
+            # Intrinsics and distortion of the enabled color profile
+            self.stream_desc = f"{cp.get_width()}x{cp.get_height()}@{cp.get_fps()}"
+            intr = cp.get_intrinsic()
             self._K = np.array([
                 [intr.fx, 0,       intr.cx],
                 [0,       intr.fy, intr.cy],
@@ -125,7 +123,7 @@ class OrbbecCamera(CameraDriver):
             ], dtype=np.float64)
 
             # Distortion
-            self._D = self._load_distortion()
+            self._D = self._distortion(cp.get_distortion())
 
         finally:
             os.dup2(saved, 2)
@@ -211,18 +209,23 @@ class OrbbecCamera(CameraDriver):
 
     # Internals
 
-    def _load_distortion(self) -> np.ndarray:
-        """Load distortion; fall back to zeros for invalid calibration."""
-        if self._calib_dir is not None:
-            npz_path = self._calib_dir / "intrinsics.npz"
-            if npz_path.exists():
-                try:
-                    data = np.load(str(npz_path))
-                    D = data["dist_coeffs"].flatten()
-                    if abs(D[0]) > 5.0:
-                        print(f"[OrbbecCamera] Invalid k1={D[0]:.2f}; using zero distortion")
-                        return np.zeros((1, 5), dtype=np.float64)
-                    return D.reshape(1, -1)
-                except Exception:
-                    pass
-        return np.zeros((1, 5), dtype=np.float64)
+    @staticmethod
+    def _distortion(dist) -> np.ndarray:
+        """SDK 彩色畸变 → OpenCV 系数，长度 0/5/8 即 none/plumb_bob/rational_polynomial。"""
+        from pyorbbecsdk import OBCameraDistortionModel as Model
+
+        if dist.model == Model.NONE:
+            return np.zeros((1, 0), dtype=np.float64)
+        if dist.model == Model.BROWN_CONRADY:
+            return np.array(
+                [[dist.k1, dist.k2, dist.p1, dist.p2, dist.k3]], dtype=np.float64
+            )
+        if dist.model == Model.BROWN_CONRADY_K6:
+            return np.array(
+                [[dist.k1, dist.k2, dist.p1, dist.p2, dist.k3, dist.k4, dist.k5, dist.k6]],
+                dtype=np.float64,
+            )
+        raise RuntimeError(
+            f"Unsupported color distortion model: {dist.model.name}. "
+            "Only none / plumb_bob / rational_polynomial can be passed to OpenCV."
+        )
