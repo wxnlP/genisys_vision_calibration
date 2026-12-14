@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import List, Union
+from typing import List, Tuple, Union
 
 import cv2
 import numpy as np
@@ -27,8 +27,6 @@ _METHOD_MAP = {
 class CalibResult:
     T_result: np.ndarray    # (4, 4) 手眼变换矩阵
     mode: str               # CalibMode.value
-    n_samples: int
-    method: str
 
 
 @dataclass
@@ -51,7 +49,8 @@ class HandEyeCalibrator:
         calib.add_sample(T_gripper2base, T_marker2cam)
         ...
         result = calib.calibrate()
-        HandEyeCalibrator.save(result, "hand_eye.npz")
+        rms_mm, rms_deg = calib.closed_loop_rms(result.T_result)
+        HandEyeCalibrator.save(result, "hand_eye.npz", meta)
     """
 
     def __init__(
@@ -119,30 +118,59 @@ class HandEyeCalibrator:
         return CalibResult(
             T_result=T,
             mode=self._mode.value,
-            n_samples=self.n_samples,
-            method=self._method,
+        )
+
+    def closed_loop_rms(self, T_cam2flange: np.ndarray) -> Tuple[float, float]:
+        """同一标记在各姿态下反推到基座系的离散程度，返回 (mm, deg)。"""
+        X = np.asarray(T_cam2flange, dtype=np.float64)
+        poses = [s.T_gripper2base @ X @ s.T_marker2cam for s in self._samples]
+
+        t_mean = np.mean([T[:3, 3] for T in poses], axis=0)
+        U, _, Vt = np.linalg.svd(np.mean([T[:3, :3] for T in poses], axis=0))
+        R_mean = U @ Vt
+        if np.linalg.det(R_mean) < 0:
+            U[:, -1] *= -1
+            R_mean = U @ Vt
+
+        e_t = np.array([np.linalg.norm(T[:3, 3] - t_mean) for T in poses])
+        e_r = np.array([
+            np.arccos(np.clip((np.trace(R_mean.T @ T[:3, :3]) - 1) / 2, -1.0, 1.0))
+            for T in poses
+        ])
+        return (
+            float(np.sqrt(np.mean(e_t ** 2)) * 1000.0),
+            float(np.degrees(np.sqrt(np.mean(e_r ** 2)))),
         )
 
     @staticmethod
-    def save(result: CalibResult, path: Union[str, Path]) -> None:
-        """保存标定结果为 .npz 文件。"""
+    def save(result: CalibResult, path: Union[str, Path], meta: dict) -> None:
+        """保存手眼变换与标定时的相机参数约定。"""
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         np.savez(
             str(path),
             T_result=result.T_result,
             mode=np.array([result.mode]),
-            n_samples=np.array([result.n_samples]),
-            method=np.array([result.method]),
+            name=np.array([meta["name"]]),
+            width=np.array([meta["width"]]),
+            height=np.array([meta["height"]]),
+            fps=np.array([meta["fps"]]),
+            distortion_model=np.array([meta["distortion_model"]]),
         )
 
     @staticmethod
-    def load(path: Union[str, Path]) -> CalibResult:
-        """从 .npz 文件加载标定结果。"""
+    def load(path: Union[str, Path]) -> Tuple[CalibResult, dict]:
+        """从 .npz 文件加载标定结果与相机参数约定。"""
         data = np.load(str(path), allow_pickle=False)
-        return CalibResult(
+        result = CalibResult(
             T_result=data["T_result"],
             mode=str(data["mode"][0]),
-            n_samples=int(data["n_samples"][0]),
-            method=str(data["method"][0]) if "method" in data else "TSAI",
         )
+        meta = {
+            "name": str(data["name"][0]),
+            "width": int(data["width"][0]),
+            "height": int(data["height"][0]),
+            "fps": int(data["fps"][0]),
+            "distortion_model": str(data["distortion_model"][0]),
+        }
+        return result, meta

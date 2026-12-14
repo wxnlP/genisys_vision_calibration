@@ -31,7 +31,9 @@ class CameraDriver(ABC):
 
     _FRAME_FAIL_WARN = 10
     _FRAME_FAIL_LIMIT = 60
-    stream_desc = "n/a"
+    stream_width = 0
+    stream_height = 0
+    stream_fps = 0
 
     def _reset_frame_failures(self) -> None:
         self._frame_failures = 0
@@ -80,10 +82,15 @@ class CameraDriver(ABC):
     def D(self) -> np.ndarray:
         """Distortion coefficients, shape (1, N), float64."""
 
-    def calibration_desc(self) -> str:
+    def calibration_info(self) -> dict:
         """本次标定使用的彩色流与畸变模型。"""
         n = self.D.shape[1]
-        return f"{self.stream_desc}, distortion {_DISTORTION_NAMES.get(n, f'{n}-param')} ({n} params)"
+        return {
+            "width": self.stream_width,
+            "height": self.stream_height,
+            "fps": self.stream_fps,
+            "distortion_model": _DISTORTION_NAMES.get(n, f"{n}-param"),
+        }
 
     # Helpers
 

@@ -114,7 +114,9 @@ class OrbbecCamera(CameraDriver):
             self._reset_frame_failures()
 
             # Intrinsics and distortion of the enabled color profile
-            self.stream_desc = f"{cp.get_width()}x{cp.get_height()}@{cp.get_fps()}"
+            self.stream_width = cp.get_width()
+            self.stream_height = cp.get_height()
+            self.stream_fps = cp.get_fps()
             intr = cp.get_intrinsic()
             self._K = np.array([
                 [intr.fx, 0,       intr.cx],

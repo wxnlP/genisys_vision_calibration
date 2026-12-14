@@ -63,7 +63,8 @@ class HandEyeModule(aimrt.ModuleBase):
         # 相机 / 标定器
         self._cam = None
         self._cam_fps = 30
-        self._calib_desc = ""
+        self._camera_name = ""
+        self._calib_info = {}
         self._calibrator = None
         self._save_path = None
 
@@ -90,6 +91,7 @@ class HandEyeModule(aimrt.ModuleBase):
         aruco_cfg = config["calibration"]["aruco"]
         he_method = config["calibration"]["hand_eye_method"]
         self._cam_fps = cam_cfg["fps"]
+        self._camera_name = cam_cfg["type"]
         self._mode = config["mode"]
         if self._mode not in ("normal", "motion_only"):
             raise ValueError(f"Unsupported mode: {self._mode!r}; expected normal or motion_only")
@@ -196,7 +198,7 @@ class HandEyeModule(aimrt.ModuleBase):
         try:
             self._cam.open()
             self._cam.warm_up(20)
-            self._calib_desc = self._cam.calibration_desc()
+            self._calib_info = {"name": self._camera_name, **self._cam.calibration_info()}
             aimrt.info(self.logger, "[camera] opened")
             total = len(CALIB_POSES_XYZ)
             for index, pose in enumerate(CALIB_POSES_XYZ, 1):
@@ -306,19 +308,34 @@ class HandEyeModule(aimrt.ModuleBase):
 
     def _compute_and_save(self, reason: str) -> None:
         c = self._calibrator
-        aimrt.info(self.logger, f"[finish] {reason}")
-        aimrt.info(self.logger, f"[camera] {self._calib_desc}")
+        info = self._calib_info
+        lines = [
+            f"[finish] {reason}",
+            f"[camera] {info['name']} {info['width']}x{info['height']}@{info['fps']}, "
+            f"distortion {info['distortion_model']}",
+        ]
+
+        def block() -> str:
+            return "\n---\n" + "\n".join(lines) + "\n---"
+
         if c.n_samples < MIN_CALIB_SAMPLES:
-            aimrt.warn(self.logger, f"[result] not enough samples: {c.n_samples} < {MIN_CALIB_SAMPLES}")
+            lines.append(f"[result] not enough samples: {c.n_samples} < {MIN_CALIB_SAMPLES}")
+            aimrt.warn(self.logger, block())
             return
 
         result = c.calibrate(min_samples=MIN_CALIB_SAMPLES)
-        HandEyeCalibrator.save(result, self._save_path)
+        rms_mm, rms_deg = c.closed_loop_rms(result.T_result)
+        HandEyeCalibrator.save(result, self._save_path, info)
         t = result.T_result[:3, 3]
-        aimrt.info(self.logger, f"[result] n={c.n_samples} t_cam2flange="
-                   f"({t[0]:+.4f},{t[1]:+.4f},{t[2]:+.4f}) saved to {self._save_path}")
+        lines += [
+            f"[samples] {c.n_samples}",
+            f"[residual] rms {rms_mm:.2f} mm / {rms_deg:.3f} deg",
+            f"[t_cam2flange] ({t[0]:+.4f}, {t[1]:+.4f}, {t[2]:+.4f})",
+            f"[saved] {self._save_path}",
+        ]
         if c.n_samples < 15:
-            aimrt.warn(self.logger, "[result] n<15, accuracy limited")
+            lines.append("[warn] n<15, accuracy limited")
+        aimrt.info(self.logger, block())
 
     # ---------- OSD ----------
 
