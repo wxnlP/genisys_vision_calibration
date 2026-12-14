@@ -54,7 +54,7 @@ source ./.venv/bin/activate
 
 ### ROS Message
 
-首次使用或同步新版协议后，重新构建 `genisys_msgs`：
+首次使用或协议更新需要构建 `genisys_msgs`：
 
 ```bash
 ./protocols/build_genisys_msgs.sh
@@ -62,7 +62,7 @@ source ./.venv/bin/activate
 
 ### protobuf
 
-- 首次使用前生成 protobuf Python 模块：
+首次使用或协议更新需要生成 protobuf 协议：
 
 ```bash
 ./protocols/gen_python_proto.sh
@@ -71,7 +71,7 @@ source ./.venv/bin/activate
 ## 启动
 
 ```bash
-./start_hand_eye.sh ./cfg/hand_eye_cfg.yaml
+./start_aimrt_py.sh ./cfg/hand_eye_cfg.yaml
 ```
 
 运行模式：
@@ -85,20 +85,20 @@ source ./.venv/bin/activate
 
 配置文件：`cfg/hand_eye_cfg.yaml`。
 
-| 参数 | 含义 | 当前/示例 |
-|:---|:---|:---|
-| `rpc_url` | genisys 运动 RPC（net_plugin HTTP） | `http://127.0.0.1:50080` |
-| `rpc_timeout_s` | HTTP 请求超时，秒 | `30` |
-| `sub_flange_pose_topic` | 法兰位姿话题，作为 `T_gripper2base` | `/genisys/flange_pose` |
-| `sub_task_context_topic` | 运动完成状态话题 | `/genisys/task_context` |
-| `mode` | 运行模式：`normal` / `motion_only` | `motion_only` |
-| `camera.type` | 相机驱动类型 | `orbbec_gemini305` |
-| `camera.color_width` / `color_height` | 彩色图分辨率 | `848 × 530` |
-| `camera.fps` | 采集帧率 | `30` |
-| `calibration.aruco.marker_length_m` | ArUco 黑框外沿边长，米 | `0.1` |
-| `calibration.aruco.dict_id` | OpenCV ArUco 字典 ID | `0`（`DICT_4X4_50`） |
-| `calibration.aruco.target_marker_id` | 只检测该 ID；不填/null 则取最近的标记 | `0` |
-| `calibration.hand_eye_method` | OpenCV 手眼求解方法 | `TSAI` |
+| 参数 | 含义 |
+|:---|:---|
+| `rpc_url` | genisys 运动 RPC（net_plugin HTTP） |
+| `rpc_timeout_s` | HTTP 请求超时，秒 |
+| `sub_flange_pose_topic` | 法兰位姿话题，作为 `T_gripper2base` |
+| `sub_task_context_topic` | 运动完成状态话题 |
+| `mode` | 运行模式：`normal` / `motion_only` |
+| `camera.type` | 相机驱动类型 |
+| `camera.color_width` / `color_height` | 彩色图分辨率 |
+| `camera.fps` | 采集帧率 |
+| `calibration.aruco.marker_length_m` | ArUco 黑框外沿边长，米 |
+| `calibration.aruco.dict_id` | OpenCV ArUco 字典 ID |
+| `calibration.aruco.target_marker_id` | 只检测该 ID；不填/null 则取最近的标记 |
+| `calibration.hand_eye_method` | OpenCV 手眼求解方法 |
 
 ## 手眼标定位姿生成
 
