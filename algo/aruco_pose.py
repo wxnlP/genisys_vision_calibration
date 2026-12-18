@@ -13,6 +13,8 @@ class MarkerPose:
     """单个 ArUco 标记的检测结果。"""
     id: int
     T_marker2cam: np.ndarray   # (4, 4) 标记到相机坐标系的变换
+    reprojection_error: float = 0.0  # 重投影误差 (px)
+    solutions: tuple = ()           # 候选位姿 (T_marker2cam, reproj_error)，按误差升序
 
 
 class ArUcoDetector:
@@ -59,23 +61,59 @@ class ArUcoDetector:
 
     def _estimate_pose(self, corner: np.ndarray, K: np.ndarray, D: np.ndarray):
         image_points = np.asarray(corner, dtype=np.float64).reshape(4, 2)
-        ok, rvec, tvec = cv2.solvePnP(
-            self._object_points,
-            image_points,
-            np.asarray(K, dtype=np.float64),
-            np.asarray(D, dtype=np.float64).reshape(-1, 1),
-            flags=getattr(cv2, "SOLVEPNP_IPPE_SQUARE", cv2.SOLVEPNP_ITERATIVE),
-        )
-        if not ok:
+        K = np.asarray(K, dtype=np.float64)
+        D = np.asarray(D, dtype=np.float64).reshape(-1, 1)
+
+        solutions = []
+        if hasattr(cv2, "solvePnPGeneric") and hasattr(cv2, "SOLVEPNP_IPPE_SQUARE"):
+            try:
+                _, rvecs, tvecs, reproj = cv2.solvePnPGeneric(
+                    self._object_points,
+                    image_points,
+                    K,
+                    D,
+                    flags=cv2.SOLVEPNP_IPPE_SQUARE,
+                )
+                for rvec, tvec, err in zip(rvecs, tvecs, np.asarray(reproj).reshape(-1)):
+                    rvec = np.asarray(rvec, dtype=np.float64).reshape(3)
+                    tvec = np.asarray(tvec, dtype=np.float64).reshape(3)
+                    T = np.eye(4)
+                    T[:3, :3], _ = cv2.Rodrigues(rvec)
+                    T[:3, 3] = tvec
+                    solutions.append((T, float(err)))
+            except cv2.error:
+                solutions = []
+
+        if not solutions:
             ok, rvec, tvec = cv2.solvePnP(
                 self._object_points,
                 image_points,
-                np.asarray(K, dtype=np.float64),
-                np.asarray(D, dtype=np.float64).reshape(-1, 1),
+                K,
+                D,
+                flags=getattr(cv2, "SOLVEPNP_IPPE_SQUARE", cv2.SOLVEPNP_ITERATIVE),
             )
-        if not ok:
-            return None, None
-        return rvec.reshape(3), tvec.reshape(3)
+            if not ok:
+                ok, rvec, tvec = cv2.solvePnP(self._object_points, image_points, K, D)
+            if not ok:
+                return [], None, None
+            rvec = np.asarray(rvec, dtype=np.float64).reshape(3)
+            tvec = np.asarray(tvec, dtype=np.float64).reshape(3)
+            T = np.eye(4)
+            T[:3, :3], _ = cv2.Rodrigues(rvec)
+            T[:3, 3] = tvec
+            solutions.append((T, 0.0))
+
+        # 过滤标记背面朝向相机的解；无剩余时保留全部。
+        facing = []
+        for T, err in solutions:
+            z_axis = T[:3, 2]
+            if float(np.dot(z_axis, -T[:3, 3])) > 0.0:
+                facing.append((T, err))
+        if facing:
+            solutions = facing
+        solutions.sort(key=lambda item: item[1])
+        best_T, best_err = solutions[0]
+        return solutions, best_T, best_err
 
     def detect_and_draw(self, bgr: np.ndarray, K: np.ndarray, D: np.ndarray):
         """一次检测：绘制所有标记，返回最近的匹配目标及标注图。"""
@@ -88,16 +126,20 @@ class ArUcoDetector:
         best = None
         best_z = float("inf")
         for corner, mid in zip(corners, ids.flatten()):
-            rvec, tvec = self._estimate_pose(corner, K, D)
-            if rvec is None:
+            solutions, best_T, best_err = self._estimate_pose(corner, K, D)
+            if best_T is None:
                 continue
+            rvec, _ = cv2.Rodrigues(best_T[:3, :3])
+            tvec = best_T[:3, 3]
             cv2.drawFrameAxes(vis, K, D, rvec, tvec, 0.03)
             if self._tid is not None and mid != self._tid:
                 continue
             if tvec[2] < best_z:
                 best_z = tvec[2]
-                T = np.eye(4)
-                T[:3, :3], _ = cv2.Rodrigues(rvec)
-                T[:3, 3] = tvec
-                best = MarkerPose(int(mid), T)
+                best = MarkerPose(
+                    int(mid),
+                    best_T,
+                    reprojection_error=best_err,
+                    solutions=tuple(solutions),
+                )
         return best, vis

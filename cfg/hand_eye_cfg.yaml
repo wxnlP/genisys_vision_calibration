@@ -63,8 +63,7 @@ HandEyeModule:
       marker_length_m: 0.1
       dict_id: 0
       target_marker_id: 0
-    hand_eye_method: TSAI
-    save_path: cfg/calibration/orbbec_gemini305/hand_eye.npz
+    save_path: cfg/calibration/orbbec_gemini305/orbbec_gemini305.npz
   rerun:
     grpc_port: 9876            # PC 上连：rerun rerun+http://<机器人IP>:9876/proxy
     jpeg_quality: 70           # 95(默认) 单帧 40~110KB；70 约 9~30KB

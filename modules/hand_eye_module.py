@@ -89,7 +89,6 @@ class HandEyeModule(aimrt.ModuleBase):
         sub_task_context_topic = config["sub_task_context_topic"]
         cam_cfg = config["camera"]
         aruco_cfg = config["calibration"]["aruco"]
-        he_method = config["calibration"]["hand_eye_method"]
         self._cam_fps = cam_cfg["fps"]
         self._camera_name = cam_cfg["type"]
         self._mode = config["mode"]
@@ -129,12 +128,13 @@ class HandEyeModule(aimrt.ModuleBase):
         self._rr_quality = int(rr_cfg["jpeg_quality"])
         self._rr_every = int(rr_cfg["log_every_n_frames"])
 
-        self._calibrator = HandEyeCalibrator(CalibMode.EYE_IN_HAND, method=he_method)
+        self._calibrator = HandEyeCalibrator(CalibMode.EYE_IN_HAND)
         self._save_path = Path(__file__).resolve().parent.parent / config["calibration"]["save_path"]
 
         aimrt.info(
             self.logger,
-            f"[init] mode={self._mode} camera={cam_cfg['type']} solver={he_method} "
+            f"[init] mode={self._mode} camera={cam_cfg['type']} "
+            f"solver=robust "
             f"aruco={aruco_cfg['marker_length_m'] * 100:.1f}cm "
             f"poses={len(CALIB_POSES_XYZ)} rpc={rpc_url} "
             f"flange_pose={sub_flange_pose_topic} "
@@ -297,12 +297,17 @@ class HandEyeModule(aimrt.ModuleBase):
         c = self._calibrator
         m = marker.T_marker2cam[:3, 3]
         t = T_g2b[:3, 3]
-        c.add_sample(T_g2b, marker.T_marker2cam)
+        c.add_sample(T_g2b, marker.T_marker2cam, marker.solutions)
+        extra = ""
+        if len(marker.solutions) > 1:
+            errs = ",".join(f"{err:.2f}" for _, err in marker.solutions)
+            extra = f" sols={len(marker.solutions)} err=[{errs}]"
         aimrt.info(
             self.logger,
             f"[sample {c.n_samples}] {source} "
             f"marker=({m[0]:+.3f},{m[1]:+.3f},{m[2]:.3f}) "
-            f"flange=({t[0]:+.4f},{t[1]:+.4f},{t[2]:+.4f})",
+            f"flange=({t[0]:+.4f},{t[1]:+.4f},{t[2]:+.4f}) "
+            f"reproj={marker.reprojection_error:.2f}px{extra}",
         )
         return True
 
@@ -324,15 +329,17 @@ class HandEyeModule(aimrt.ModuleBase):
             return
 
         result = c.calibrate(min_samples=MIN_CALIB_SAMPLES)
-        rms_mm, rms_deg = c.closed_loop_rms(result.T_result)
-        HandEyeCalibrator.save(result, self._save_path, info)
+        rms_mm, rms_deg = c.closed_loop_rms(result.T_result, result.inlier_mask)
+        HandEyeCalibrator.save(result, self._save_path, info, c.samples)
         t = result.T_result[:3, 3]
         lines += [
-            f"[samples] {c.n_samples}",
+            f"[samples] {c.n_samples} (inliers {result.n_inliers})",
             f"[residual] rms {rms_mm:.2f} mm / {rms_deg:.3f} deg",
             f"[t_cam2flange] ({t[0]:+.4f}, {t[1]:+.4f}, {t[2]:+.4f})",
             f"[saved] {self._save_path}",
         ]
+        if result.n_inliers < c.n_samples:
+            lines.append(f"[outliers] {c.n_samples - result.n_inliers} rejected")
         if c.n_samples < 15:
             lines.append("[warn] n<15, accuracy limited")
         aimrt.info(self.logger, block())

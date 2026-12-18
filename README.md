@@ -98,7 +98,6 @@ source ./.venv/bin/activate
 | `calibration.aruco.marker_length_m` | ArUco 黑框外沿边长，米 |
 | `calibration.aruco.dict_id` | OpenCV ArUco 字典 ID |
 | `calibration.aruco.target_marker_id` | 只检测该 ID；不填/null 则取最近的标记 |
-| `calibration.hand_eye_method` | OpenCV 手眼求解方法 |
 
 ## 手眼标定位姿生成
 
